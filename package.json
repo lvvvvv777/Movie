@@ -1,0 +1,11 @@
+{
+  "name": "movie-catalog",
+  "version": "1.0.0",
+  "description": "Электронный каталог фильмов — клиентское веб-приложение (курсовой проект МДК.02.02)",
+  "scripts": {
+    "test": "node tests/run-node.js"
+  },
+  "author": "Мухиддинов М. Р.",
+  "license": "MIT",
+  "private": true
+}

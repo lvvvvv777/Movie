@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Электронный каталог фильмов</title>
+  <meta name="description" content="Клиентское веб-приложение: каталог фильмов с поиском, фильтрацией, сортировкой и хранением данных в localStorage.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">▶</span>
+        <div>
+          <h1 class="brand__title">Каталог фильмов</h1>
+          <p class="brand__sub">Электронная коллекция · данные хранятся в вашем браузере</p>
+        </div>
+      </div>
+      <button type="button" id="btn-add" class="btn btn--primary">+ Добавить фильм</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats" aria-label="Статистика каталога">
+      <div class="stat"><span class="stat__value" id="stat-total">0</span><span class="stat__label">Всего фильмов</span></div>
+      <div class="stat"><span class="stat__value" id="stat-watched">0</span><span class="stat__label">Просмотрено</span></div>
+      <div class="stat"><span class="stat__value" id="stat-planned">0</span><span class="stat__label">В планах</span></div>
+      <div class="stat"><span class="stat__value stat__value--accent" id="stat-rating">—</span><span class="stat__label">Средний рейтинг</span></div>
+    </section>
+
+    <section class="toolbar" aria-label="Поиск, фильтры и сортировка">
+      <div class="field field--search">
+        <label for="search">Поиск</label>
+        <input id="search" type="search" placeholder="Название, режиссёр или описание" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="filter-genre">Жанр</label>
+        <select id="filter-genre"><option value="all">Все жанры</option></select>
+      </div>
+      <div class="field">
+        <label for="filter-status">Статус</label>
+        <select id="filter-status"><option value="all">Все статусы</option></select>
+      </div>
+      <div class="field">
+        <label for="sort-field">Сортировать по</label>
+        <select id="sort-field">
+          <option value="rating">Рейтингу</option>
+          <option value="year">Году выпуска</option>
+          <option value="title">Названию</option>
+          <option value="director">Режиссёру</option>
+        </select>
+      </div>
+      <div class="field field--btn">
+        <button type="button" id="sort-dir" class="btn btn--outline">↓ По убыванию</button>
+      </div>
+    </section>
+
+    <p class="result-info" id="result-info" aria-live="polite"></p>
+
+    <section id="movie-list" class="grid" aria-label="Список фильмов"></section>
+
+    <div id="empty" class="empty" hidden>
+      <p class="empty__title">Ничего не найдено</p>
+      <p class="empty__text">Измените условия поиска или добавьте новый фильм.</p>
+      <button type="button" id="btn-clear-filters" class="btn btn--outline">Сбросить фильтры</button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <button type="button" id="btn-reset" class="btn btn--ghost">Сбросить к демонстрационным данным</button>
+  </footer>
+
+  <dialog id="movie-dialog" class="dialog" aria-labelledby="dialog-title">
+    <form id="movie-form" novalidate>
+      <h2 id="dialog-title" class="dialog__title">Новый фильм</h2>
+      <input type="hidden" id="f-id">
+
+      <div class="form-grid">
+        <div class="field field--full">
+          <label for="f-title">Название *</label>
+          <input id="f-title" type="text" maxlength="120" autocomplete="off">
+          <span class="error" id="e-title" role="alert"></span>
+        </div>
+        <div class="field">
+          <label for="f-year">Год выпуска *</label>
+          <input id="f-year" type="number" inputmode="numeric" step="1">
+          <span class="error" id="e-year" role="alert"></span>
+        </div>
+        <div class="field">
+          <label for="f-rating">Рейтинг (0–10) *</label>
+          <input id="f-rating" type="number" inputmode="decimal" step="0.1" min="0" max="10">
+          <span class="error" id="e-rating" role="alert"></span>
+        </div>
+        <div class="field">
+          <label for="f-genre">Жанр *</label>
+          <select id="f-genre"><option value="">— выберите —</option></select>
+          <span class="error" id="e-genre" role="alert"></span>
+        </div>
+        <div class="field">
+          <label for="f-status">Статус *</label>
+          <select id="f-status"></select>
+          <span class="error" id="e-status" role="alert"></span>
+        </div>
+        <div class="field field--full">
+          <label for="f-director">Режиссёр *</label>
+          <input id="f-director" type="text" maxlength="100" autocomplete="off">
+          <span class="error" id="e-director" role="alert"></span>
+        </div>
+        <div class="field field--full">
+          <label for="f-description">Описание</label>
+          <textarea id="f-description" rows="3"></textarea>
+          <span class="error" id="e-description" role="alert"></span>
+        </div>
+      </div>
+
+      <div class="dialog__actions">
+        <button type="button" id="btn-cancel" class="btn btn--outline">Отмена</button>
+        <button type="submit" class="btn btn--primary">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/model.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/seed.js"></script>
+  <script src="js/view.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

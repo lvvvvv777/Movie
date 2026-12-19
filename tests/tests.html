@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тесты каталога фильмов</title>
+  <style>
+    body { font-family: system-ui, "Segoe UI", Arial, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; background: #fafafa; color: #1c1c28; }
+    h1 { font-size: 22px; }
+    .summary { padding: 12px 16px; border-radius: 10px; font-weight: 700; margin-bottom: 16px; }
+    .summary.ok { background: #d9f7e8; color: #0a6b3d; }
+    .summary.fail { background: #fde0e0; color: #a11a1a; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 8px 12px; border-bottom: 1px solid #e5e5ee; }
+    li.pass::before { content: "✓ "; color: #0a8f52; font-weight: 700; }
+    li.fail::before { content: "✗ "; color: #c62828; font-weight: 700; }
+    .err { display: block; color: #c62828; font-size: 13px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Модульные и интеграционные тесты</h1>
+  <div id="summary" class="summary"></div>
+  <ul id="list"></ul>
+
+  <script src="../js/model.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/catalog.js"></script>
+  <script src="../js/seed.js"></script>
+  <script src="tests.js"></script>
+  <script>
+    (function () {
+      var results = window.MovieTests.runAll();
+      var failed = results.filter(function (r) { return !r.pass; }).length;
+      var summary = document.getElementById('summary');
+      summary.textContent = 'Пройдено: ' + (results.length - failed) + ' из ' + results.length;
+      summary.className = 'summary ' + (failed ? 'fail' : 'ok');
+      var list = document.getElementById('list');
+      results.forEach(function (r) {
+        var li = document.createElement('li');
+        li.className = r.pass ? 'pass' : 'fail';
+        li.textContent = r.name;
+        if (!r.pass) { var s = document.createElement('span'); s.className = 'err'; s.textContent = r.error; li.appendChild(s); }
+        list.appendChild(li);
+      });
+    })();
+  </script>
+</body>
+</html>
